@@ -30,9 +30,50 @@ a{color:inherit;text-decoration:none}button{font:inherit;cursor:pointer}.wrap{wi
 .voice-copy code{color:#ffe0ed}
 @media(max-width:600px){.voice-note{align-items:flex-start;padding:17px;gap:12px}.voice-icon{width:46px;height:46px;flex-basis:46px;font-size:21px}.voice-copy h3{font-size:20px}}
 
+
+/* Listening reminder at the very top */
+.listening-reminder{
+  position:relative;
+  z-index:20;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:10px;
+  padding:12px 18px;
+  text-align:center;
+  color:#fff8fb;
+  background:linear-gradient(90deg,rgba(255,159,200,.24),rgba(231,183,232,.24));
+  border-bottom:1px solid rgba(255,214,232,.28);
+  font-size:12px;
+  line-height:1.55;
+  letter-spacing:.02em;
+}
+.listening-reminder strong{color:#ffe0a8}
+.reminder-icon{font-size:19px;flex:0 0 auto}
+@media(max-width:600px){
+  .listening-reminder{font-size:11px;padding:11px 14px;gap:8px}
+}
+
 </style>
 </head>
 <body>
+<div class="listening-reminder" role="note" aria-label="Listening reminder">
+  <span class="reminder-icon">🎧</span>
+  <span><strong>Before you begin:</strong> Put on your AirPods, turn your volume up, and enjoy every little message. ♡</span>
+</div>
+
+<!--
+  AUDIO FILES EXPECTED IN: audio/
+  our-love-song.mp3
+  love-voice-note.mp3
+  gift.mp3 (Christmas surprise audio)
+  when-you-miss-me.mp3
+  when-the-day-feels-heavy.mp3
+  when-you-need-a-smile.mp3
+  just-because.mp3
+
+  Keep filenames and capitalization exactly the same as the paths below.
+-->
 <nav class="nav"><div class="wrap navin"><a class="brand" href="#">🌷 A Christmas Garden for Love</a><div class="navlinks"><a href="#story">Our story</a><a href="#letters">Letters</a><a href="#memories">Memories</a><a href="#play">Play</a></div></div></nav>
 <header class="hero wrap">
  <div><div class="orbit"><div class="heart">♡</div></div><div class="eyebrow">A pink Christmas garden ✦</div><h1>For my favorite<br><em>person, Love.</em></h1><p>If I could gather every little reason I adore you and turn it into a place, it might look a little like this.</p><a class="cta" href="#story">Step into our garden <span>✧</span></a></div>
@@ -131,7 +172,7 @@ Still you. Still us. Still choosing you. ❤️</p></div></div>
       <source src="audio/love-voice-note.mp3" type="audio/mpeg">
       Your browser does not support audio playback.
     </audio>
-    <p class="tiny">Replace <code>audio/love-voice-note.mp3</code> with your own recording.</p>
+    <p class="tiny">Press Play to hear my voice 😋</p>
   </div>
 </div>
 <div class="letters">
@@ -163,7 +204,7 @@ Still you. Still us. Still choosing you. ❤️</p></div></div>
 </main>
 <footer class="footer"><div class="star">✦ ♡ ✦</div><p>Made with love, for Love. 🌷</p><p class="tiny">A pink Christmas garden, blooming just for you.</p></footer>
 <div class="modal" id="photoModal"><div class="modalcard glass" style="max-width:900px;padding:14px"><button class="close" id="photoClose">×</button><img id="enlargedPhoto" alt="Selected memory" style="display:block;max-width:100%;max-height:78vh;margin:auto;border-radius:14px;object-fit:contain"></div></div>
-<div class="modal" id="modal"><div class="modalcard glass"><button class="close" id="close">×</button><div class="eyebrow">A note from me</div><h3 id="modalTitle"></h3><p id="modalText"></p><div class="modal-voice"><div class="eyebrow">A voice note, just for this moment ♡</div><audio id="letterAudio" controls preload="none"><source id="letterAudioSource" src="" type="audio/mpeg">Your browser does not support audio playback.</audio><p class="tiny">Press play to hear my voice.</p></div><button class="softbtn" id="modalOk">Keep this close ♡</button></div></div>
+<div class="modal" id="modal"><div class="modalcard glass"><button class="close" id="close">×</button><div class="eyebrow">A note from me</div><h3 id="modalTitle"></h3><p id="modalText"></p><div class="modal-voice"><div class="eyebrow">A voice note, just for this moment ♡</div><audio id="letterAudio" controls preload="none"><source id="letterAudioSource" src="audio/gift.mp3" type="audio/mpeg">Your browser does not support audio playback.</audio><p class="tiny">Press play to hear my voice.</p></div><button class="softbtn" id="modalOk">Keep this close ♡</button></div></div>
 <script>
 const photoModal=document.getElementById('photoModal');
 document.querySelectorAll('.real-photo').forEach(btn=>btn.addEventListener('click',()=>{document.getElementById('enlargedPhoto').src=btn.dataset.full;photoModal.classList.add('show')}));
@@ -172,23 +213,44 @@ photoModal.addEventListener('click',e=>{if(e.target===photoModal)photoModal.clas
 const modal=document.getElementById('modal');
 const letterAudio=document.getElementById('letterAudio');
 const letterAudioSource=document.getElementById('letterAudioSource');
+
 function openModal(title,message,audioPath){
   document.getElementById('modalTitle').textContent=title;
   document.getElementById('modalText').textContent=message;
+
+  // Stop the previous recording and load the selected one.
   letterAudio.pause();
   letterAudio.currentTime=0;
-  letterAudioSource.src=audioPath || '';
+
+  if(audioPath){
+    letterAudioSource.src=audioPath;
+  }else{
+    letterAudioSource.removeAttribute('src');
+  }
+
   letterAudio.load();
   modal.classList.add('show');
 }
-document.querySelectorAll('.letter').forEach(btn=>btn.addEventListener('click',()=>openModal(btn.dataset.title,btn.dataset.message,btn.dataset.audio)));
+
+document.querySelectorAll('.letter').forEach(btn=>{
+  btn.addEventListener('click',()=>{
+    openModal(btn.dataset.title,btn.dataset.message,btn.dataset.audio);
+  });
+});
+
 function closeLetterModal(){
   letterAudio.pause();
   letterAudio.currentTime=0;
   modal.classList.remove('show');
 }
-['close','modalOk'].forEach(id=>document.getElementById(id).addEventListener('click',closeLetterModal));
-modal.addEventListener('click',e=>{if(e.target===modal)closeLetterModal()});
+
+['close','modalOk'].forEach(id=>{
+  document.getElementById(id).addEventListener('click',closeLetterModal);
+});
+
+modal.addEventListener('click',e=>{
+  if(e.target===modal)closeLetterModal();
+});
 document.querySelectorAll('.photo input').forEach(input=>input.addEventListener('change',e=>{const file=e.target.files[0];if(!file)return;const label=input.closest('.photo');let img=label.querySelector('img');if(!img){img=document.createElement('img');label.appendChild(img)}img.src=URL.createObjectURL(file)}));
 const quiz=[
  {q:"What's my favorite thing about you?",s:"Pick the answer you think I'd choose.",a:["Your smile","Your nose","Your boobs","All of you, obviously"],correct:3,why:"Trick question. It's all of you. Every little part."},
@@ -198,13 +260,13 @@ const quiz=[
 function renderQuiz(){const q=quiz[qi];document.getElementById('qcount').textContent=`QUESTION ${qi+1} OF ${quiz.length}`;document.getElementById('question').textContent=q.q;document.getElementById('subquestion').textContent=q.s;document.getElementById('result').textContent='';document.getElementById('next').style.display='none';const c=document.getElementById('choices');c.innerHTML='';q.a.forEach((answer,i)=>{const b=document.createElement('button');b.textContent=answer;b.onclick=()=>{[...c.children].forEach(x=>x.disabled=true);document.getElementById('result').textContent=(i===q.correct?'You know me so well! ♡ ':'A sweet guess! ♡ ')+q.why;document.getElementById('next').style.display='inline-flex'};c.appendChild(b)})}
 document.getElementById('next').onclick=()=>{qi=(qi+1)%quiz.length;renderQuiz()};renderQuiz();
 document.getElementById('surpriseBtn').onclick=()=>{
-  openModal('A little Christmas surprise for you ♡','Love, I have something special waiting for you. This is a little placeholder for the gift I will reveal when the time is right.');
+  openModal('A little Christmas surprise for you ♡','Love, I have something special waiting for you. This is a little placeholder for the gift I will reveal when the time is right.','audio/gift.mp3');
   const modalCard=document.querySelector('#modal .modalcard');
   let gift=modalCard.querySelector('.gift-placeholder');
   if(!gift){
     gift=document.createElement('div');
     gift.className='gift-placeholder';
-    gift.innerHTML='<div class="gift-image-wrap"><img src="images/IMG_1169.jpg" alt="Your Christmas gift will appear here" onerror="this.style.display=\'none\';this.nextElementSibling.style.display=\'grid\'"><div class="gift-fallback" style="display:none">🎁<br><span>Your surprise image goes here</span></div></div><p class="tiny">A space for the gift I picked just for you ✨</p>';
+    gift.innerHTML='<div class="gift-image-wrap"><img src="images/IMG_1169.jpg" alt="Your Christmas gift will appear here" onerror="this.style.display=\'none\';this.nextElementSibling.style.display=\'grid\'"><div class="gift-fallback" style="display:none">🎁<br><span>Your surprise image goes here</span></div></div><p class="tiny">Sneak peak for the gift I picked just for you ✨</p>';
     modalCard.insertBefore(gift,modalCard.querySelector('#modalOk'));
   }
 };
@@ -223,9 +285,15 @@ document.getElementById('surpriseBtn').onclick=()=>{
 <style>
 .music-toggle {
   position: fixed;
-  bottom: 22px;
   right: 22px;
+  bottom: calc(22px + env(safe-area-inset-bottom, 0px));
   z-index: 9999;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  max-width: calc(100vw - 32px);
+  min-height: 46px;
   background: linear-gradient(135deg, #f8b6d0, #e88caf);
   color: white;
   border: 1px solid rgba(255,255,255,.7);
@@ -235,39 +303,127 @@ document.getElementById('surpriseBtn').onclick=()=>{
   font-family: inherit;
   cursor: pointer;
   box-shadow: 0 5px 18px rgba(210, 110, 155, .25);
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
 }
-
-.music-toggle:hover {
-  transform: translateY(-2px);
+.music-toggle:hover { transform: translateY(-2px); }
+.music-toggle:focus-visible {
+  outline: 3px solid rgba(255,224,168,.9);
+  outline-offset: 3px;
+}
+.music-toggle:disabled {
+  opacity: .65;
+  cursor: not-allowed;
+}
+@media (max-width: 600px) {
+  .music-toggle {
+    right: 14px;
+    bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+    min-height: 48px;
+    padding: 12px 16px;
+    font-size: 13px;
+    max-width: calc(100vw - 28px);
+  }
 }
 </style>
 
 <script>
-const music = document.getElementById("backgroundMusic");
-const musicButton = document.getElementById("musicToggle");
+(() => {
+  const music = document.getElementById("backgroundMusic");
+  const musicButton = document.getElementById("musicToggle");
+  const voiceAudio = document.getElementById("letterAudio");
+  const letterModal = document.getElementById("modal");
 
-// Try to play automatically when the website opens
-music.volume = 0.4;
-
-music.play().then(() => {
-  musicButton.textContent = "♫ Pause Our Song";
-}).catch(() => {
-  // Browser blocked autoplay: wait for her to press Play
-  musicButton.textContent = "♡ Play Our Song";
-});
-
-// Play / Pause button
-musicButton.addEventListener("click", () => {
-  if (music.paused) {
-    music.play().then(() => {
-      musicButton.textContent = "♫ Pause Our Song";
-    }).catch(() => {
-      musicButton.textContent = "♡ Play Our Song";
-    });
-  } else {
-    music.pause();
-    musicButton.textContent = "♡ Play Our Song";
+  if (!music || !musicButton || !voiceAudio) {
+    console.error("Music controls could not be initialized: a required element is missing.");
+    return;
   }
-});
+
+  let musicWasPlayingBeforeVoice = false;
+  let voiceNoteIsActive = false;
+
+  function updateMusicButton() {
+    if (voiceNoteIsActive) {
+      musicButton.textContent = "🎙️ Voice note playing";
+      musicButton.setAttribute("aria-label", "Background song paused while voice note plays");
+      return;
+    }
+    musicButton.textContent = music.paused ? "♡ Play Our Song" : "♫ Pause Our Song";
+    musicButton.setAttribute("aria-label", music.paused ? "Play our song" : "Pause our song");
+  }
+
+  async function resumeSongIfNeeded() {
+    voiceNoteIsActive = false;
+    if (musicWasPlayingBeforeVoice) {
+      try {
+        await music.play();
+      } catch (error) {
+        // The browser may require another tap after a modal interaction.
+      }
+    }
+    musicWasPlayingBeforeVoice = false;
+    updateMusicButton();
+  }
+
+  // Browsers may block autoplay; manual playback remains available.
+  music.volume = 0.4;
+  music.play().then(updateMusicButton).catch(updateMusicButton);
+
+  musicButton.addEventListener("click", async () => {
+    // Voice notes always take priority: never start the song over a voice note.
+    if (voiceNoteIsActive || !voiceAudio.paused) {
+      music.pause();
+      updateMusicButton();
+      return;
+    }
+
+    if (music.paused) {
+      try {
+        await music.play();
+      } catch (error) {
+        console.error("Could not play audio/our-love-song.mp3", error);
+        musicButton.textContent = "♡ Check song file";
+      }
+    } else {
+      music.pause();
+    }
+    updateMusicButton();
+  });
+
+  music.addEventListener("play", updateMusicButton);
+  music.addEventListener("pause", updateMusicButton);
+  music.addEventListener("ended", updateMusicButton);
+
+  // As soon as any voice note starts, pause the background song.
+  voiceAudio.addEventListener("play", () => {
+    musicWasPlayingBeforeVoice = !music.paused;
+    voiceNoteIsActive = true;
+    music.pause();
+    updateMusicButton();
+  });
+
+  // If the voice note finishes naturally, restore the song only if it was playing before.
+  voiceAudio.addEventListener("ended", resumeSongIfNeeded);
+
+  // If the user pauses the voice note manually, keep the song paused.
+  // The song resumes only when the note ends or its modal is closed.
+  ["close", "modalOk"].forEach(id => {
+    const closeButton = document.getElementById(id);
+    if (closeButton) closeButton.addEventListener("click", resumeSongIfNeeded);
+  });
+
+  if (letterModal) {
+    letterModal.addEventListener("click", event => {
+      if (event.target === letterModal) resumeSongIfNeeded();
+    });
+  }
+
+  music.addEventListener("error", () => {
+    console.error("Background song unavailable. Expected: audio/our-love-song.mp3");
+    if (!voiceNoteIsActive) musicButton.textContent = "♡ Check song file";
+  });
+
+  updateMusicButton();
+})();
 </script>
 </body></html>
